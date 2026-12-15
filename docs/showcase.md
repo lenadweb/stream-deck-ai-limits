@@ -46,6 +46,14 @@ Daily and weekly coding‑plan usage.
 |:---:|:---:|
 | <img src="../generated/provider-assets/minimax/key@2x.png" alt="MiniMax key" width="144" /> | <img src="../generated/provider-assets/minimax/dial@2x.png" alt="MiniMax dial" width="240" /> |
 
+## Ollama Cloud
+
+Legacy plans show Session and Week windows; credit plans show the monthly Included allowance and the purchased credit balance.
+
+| Key | Dial |
+|:---:|:---:|
+| <img src="../generated/provider-assets/ollama/key@2x.png" alt="Ollama Cloud key" width="144" /> | <img src="../generated/provider-assets/ollama/dial@2x.png" alt="Ollama Cloud dial" width="240" /> |
+
 ## OpenCode
 
 Go (Go, Go Plus, Go Teams) shows the 5-hour, weekly and monthly allowance. Zen workspaces show the most-used Console budget and the prepaid balance.
