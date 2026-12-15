@@ -1,4 +1,4 @@
-export type ServiceTheme = 'claude' | 'codex' | 'antigravity' | 'gemini-cli' | 'minimax' | 'ollama' | 'opencode' | 'openrouter' | 'codexbar';
+export type ServiceTheme = 'claude' | 'codex' | 'coderabbit' | 'antigravity' | 'gemini-cli' | 'minimax' | 'ollama' | 'opencode' | 'openrouter' | 'codexbar';
 
 export interface ThemeColors {
     primary: string;

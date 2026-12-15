@@ -62,6 +62,36 @@
       ]
     },
     {
+      "Name": "CodeRabbit (Native)",
+      "UUID": "com.len.limits.coderabbit",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Displays CodeRabbit hourly review allowance and billing-period usage.",
+      "PropertyInspectorPath": "ui/coderabbit-settings.html",
+      "UserTitleEnabled": false,
+      "SupportURL": "https://github.com/lenadweb/stream-deck-ai-limits",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/full-view.json",
+        "StackColor": "#F97316",
+        "TriggerDescription": {
+          "Rotate": "Refresh",
+          "Touch": "Refresh",
+          "Push": "Refresh (hold to open, if set)",
+          "LongTouch": "Open (if set)"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "ShowTitle": false,
+          "TitleAlignment": "middle"
+        }
+      ]
+    },
+    {
       "Name": "Antigravity (Native)",
       "UUID": "com.len.limits.antigravity",
       "Icon": "imgs/actions/counter/icon",

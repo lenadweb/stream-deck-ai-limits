@@ -19,7 +19,7 @@ interface CodexBarServerConfig {
 }
 
 const CODEXBAR_THEMES: readonly CodexBarTheme[] = [
-    "codexbar", "codex", "claude", "gemini-cli", "antigravity", "minimax", "ollama", "opencode", "openrouter"
+    "codexbar", "codex", "claude", "gemini-cli", "antigravity", "minimax", "ollama", "opencode", "openrouter", "coderabbit"
 ];
 
 @action({ UUID: "com.len.limits.codexbar" })

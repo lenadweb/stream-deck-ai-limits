@@ -6,7 +6,7 @@
 
 **See exactly how much of your AI coding quota is left, right on your Stream Deck keys and dials.**
 
-Track usage limits and reset times for **Claude**, **Codex**, **Antigravity**, **Gemini CLI**, **MiniMax**, **Ollama Cloud**, **OpenCode**, **OpenRouter**, or any provider configured in **CodexBar** — at a glance, without opening a terminal or a billing page.
+Track usage limits and reset times for **Claude**, **Codex**, **CodeRabbit**, **Antigravity**, **Gemini CLI**, **MiniMax**, **Ollama Cloud**, **OpenCode**, **OpenRouter**, or any provider configured in **CodexBar** — at a glance, without opening a terminal or a billing page.
 
 [![Download on Elgato Marketplace](https://img.shields.io/badge/Elgato%20Marketplace-Download-2c2c2e?style=for-the-badge&logo=elgato&logoColor=white)](https://marketplace.elgato.com/product/ai-usage-limits-b78ef6c4-0165-4bf2-8ba8-889f723e915f)
 
@@ -22,7 +22,7 @@ Track usage limits and reset times for **Claude**, **Codex**, **Antigravity**, *
 
 ## Why you'll like it
 
-- **Native providers plus CodexBar:** use focused native actions for Claude, Codex, Antigravity, Gemini CLI, MiniMax, Ollama Cloud, OpenCode and OpenRouter; the optional CodexBar backend covers its configured providers from one action.
+- **Native providers plus CodexBar:** use focused native actions for Claude, Codex, CodeRabbit, Antigravity, Gemini CLI, MiniMax, Ollama Cloud, OpenCode and OpenRouter; the optional CodexBar backend covers its configured providers from one action.
 - **Keys *and* dials:** every action renders on standard keys **and** on Stream Deck+ encoders with a full dial layout.
 - **Live progress bars:** color-coded usage (green, amber, red) plus human-friendly reset countdowns like `3h 33m` or `4d 3h`.
 - **Zero key juggling for most providers:** reuses the credentials your existing CLIs already created locally. Only MiniMax, Ollama Cloud, OpenCode and OpenRouter need a key pasted in.
@@ -79,6 +79,7 @@ Each provider is a separate action. All of them work on **Keypad** (keys) and **
 |---|---|---|
 | **Claude (Native)** | Claude Code session, weekly, Sonnet weekly, or a model-scoped weekly limit | `com.len.limits.progress` |
 | **Codex (Native)** | Codex session or weekly usage, usage limit resets, credits balance | `com.len.limits.codex.progress` |
+| **CodeRabbit (Native)** | CodeRabbit hourly remaining reviews (X of Y) and time to full capacity for a repository; billing-period reviews and spend are optional metrics | `com.len.limits.coderabbit` |
 | **Antigravity (Native)** | Shared quota pools from `agy`: Gemini Models and Claude/GPT | `com.len.limits.antigravity` |
 | **Gemini CLI (Native)** | Gemini CLI quota usage, per model | `com.len.limits.gemini-cli` |
 | **MiniMax (Native)** | MiniMax M-series daily or weekly usage | `com.len.limits.minimax` |
@@ -94,11 +95,13 @@ Every action has a **Layout** setting:
 - **Bars** (default) — the two-slot view, now with a metric picker for each slot.
 - **Ring** — one large ring gauge showing a single metric, with its reset countdown in the middle.
 
-Place the same action more than once to build a row of tiles, e.g. Claude Session, Claude Week, Codex Session and Codex Week side by side. Each tile keeps its own metric, and all tiles of a provider share a single API call, so extra tiles cost nothing. MiniMax, Ollama Cloud, OpenCode and OpenRouter tiles carry their own API key, so they are fetched once per distinct key — several tiles on the same key still cost one call, and tiles on different keys each show their own account.
+Place the same action more than once to build a row of tiles, e.g. Claude Session, Claude Week, Codex Session and Codex Week side by side. Each tile keeps its own metric, and all tiles of a provider share a single API call, so extra tiles cost nothing. MiniMax, Ollama Cloud, OpenCode and OpenRouter tiles carry their own API key, so they are fetched once per distinct key — several tiles on the same key still cost one call, and tiles on different keys each show their own account. CodeRabbit tiles are cached per repository path; tiles on the same repository share one CLI call.
 
 > **Claude note:** besides the session and weekly windows, Anthropic reports weekly limits scoped to a single model, such as Fable. The plugin lists whichever ones your account returns, so they appear in the metric picker as **Fable week (7d)** without any setup. Accounts without scoped limits keep exactly the metrics they had.
 
 > **OpenCode note:** **Auto** uses the Go 5-hour window for Go, Go Plus and Go Teams keys. On a Zen workspace without Go it falls back to the most-used Console budget, then to the prepaid balance. Pick **5-Hour**, **Weekly**, **Monthly**, **Overall**, **Budget** or **Balance** explicitly to pin a metric.
+
+> **CodeRabbit note:** the rolling hourly included-review allowance is reported per repository. Enter a folder inside a git repository in **Repository path**; the CLI must be installed and signed in (`coderabbit auth login`) on the machine running Stream Deck. **Auto** mirrors the CLI summary: the top bar is the hourly **Reviews** gauge (used percent, with the time to full capacity as its caption) and the bottom bar is **Remaining** (`X of Y`). A missing Repository path shows `Set repository path`; outside a git repository the allowance shows `—`. **Period** (billing-period review count) and **Spend** are optional account-wide metrics; **Overall** repeats the hourly gauge.
 
 > **Ollama Cloud note:** `/api/balance` returns either legacy session and weekly limits or monthly included credits, depending on the plan. **Auto** follows whichever shape the key returns: **Session** and **Week** for legacy plans, **Included** and **Balance** for credit plans. Pick **Session**, **Week**, **Included**, **Overall** or **Balance** explicitly to pin a metric. Ollama allows 10 balance requests per minute per user, so avoid pressing the key repeatedly in quick succession.
 
@@ -134,6 +137,7 @@ For most providers the plugin simply reads the credentials your CLI already wrot
 |---|---|---|
 | **Claude** | Automatic | macOS: Keychain (`Claude Code-credentials`), falling back to `~/.claude/.credentials.json`. Windows: `%USERPROFILE%\.claude\.credentials.json` |
 | **Codex / ChatGPT** | Automatic | `~/.codex/auth.json` |
+| **CodeRabbit** | Local CLI | Install the CodeRabbit CLI and run `coderabbit auth login`; enter a folder inside a git repository in the Property Inspector. Included reviews are reported per repository. |
 | **Gemini CLI** | Automatic | `~/.gemini/oauth_creds.json` |
 | **Antigravity** | Automatic | Install the Antigravity CLI (`agy`), run it in a terminal and sign in to your Google account. The plugin reads `agy /usage`; no separate plugin login is needed. |
 | **MiniMax** | API key | Paste your key into the Property Inspector |
@@ -171,11 +175,11 @@ Each provider renders on both keys and Stream Deck+ dials, with a brand‑matche
 
 <div align="center">
 
-<img src="generated/provider-assets/claude/key@2x.png" alt="Claude" width="120" />&nbsp;<img src="generated/provider-assets/codex/key@2x.png" alt="Codex" width="120" />&nbsp;<img src="generated/provider-assets/antigravity/key@2x.png" alt="Antigravity" width="120" />
+<img src="generated/provider-assets/claude/key@2x.png" alt="Claude" width="120" />&nbsp;<img src="generated/provider-assets/codex/key@2x.png" alt="Codex" width="120" />&nbsp;<img src="generated/provider-assets/coderabbit/key@2x.png" alt="CodeRabbit" width="120" />&nbsp;<img src="generated/provider-assets/antigravity/key@2x.png" alt="Antigravity" width="120" />
 
 <img src="generated/provider-assets/gemini-cli/key@2x.png" alt="Gemini CLI" width="120" />&nbsp;<img src="generated/provider-assets/minimax/key@2x.png" alt="MiniMax" width="120" />&nbsp;<img src="generated/provider-assets/ollama/key@2x.png" alt="Ollama Cloud" width="120" />&nbsp;<img src="generated/provider-assets/opencode/key@2x.png" alt="OpenCode" width="120" />&nbsp;<img src="generated/provider-assets/openrouter/key@2x.png" alt="OpenRouter" width="120" />
 
-<img src="generated/provider-assets/claude/dial@2x.png" alt="Claude dial" width="220" />&nbsp;<img src="generated/provider-assets/ollama/dial@2x.png" alt="Ollama Cloud dial" width="220" />&nbsp;<img src="generated/provider-assets/opencode/dial@2x.png" alt="OpenCode dial" width="220" />&nbsp;<img src="generated/provider-assets/openrouter/dial@2x.png" alt="OpenRouter dial" width="220" />
+<img src="generated/provider-assets/claude/dial@2x.png" alt="Claude dial" width="220" />&nbsp;<img src="generated/provider-assets/coderabbit/dial@2x.png" alt="CodeRabbit dial" width="220" />&nbsp;<img src="generated/provider-assets/ollama/dial@2x.png" alt="Ollama Cloud dial" width="220" />&nbsp;<img src="generated/provider-assets/opencode/dial@2x.png" alt="OpenCode dial" width="220" />&nbsp;<img src="generated/provider-assets/openrouter/dial@2x.png" alt="OpenRouter dial" width="220" />
 
 **[See the full gallery — keys & dials for every provider →](docs/showcase.md)**
 
@@ -207,6 +211,7 @@ The plugin is a thin rendering layer: it asks [`@lenadweb/ai-limits`](https://gi
 
 - **A provider shows no data:** confirm the matching CLI is installed and logged in, and that its credential file exists (see the table above).
 - **Antigravity missing or unavailable:** run `agy --print /usage --print-timeout 20s --output-format json` in a terminal to check installation, sign-in and usage access, then press the Stream Deck key to retry. The plugin finds `agy` on `PATH` or at `~/.local/bin/agy` (`agy.exe` on Windows); a custom path can be set through `AGY_BIN` in the Stream Deck process environment. The settings panel reports missing CLI, timeout and usage errors.
+- **CodeRabbit shows an error:** set **Repository path** to a folder inside a git repository, then run `coderabbit usage --agent` in that folder to check installation and login. The plugin finds `coderabbit` on `PATH`, at `~/.local/bin/coderabbit`, `/opt/homebrew/bin/coderabbit` or `/usr/local/bin/coderabbit`; a custom path can be set through `CODERABBIT_CLI_PATH` in the Stream Deck process environment. A `Set repository path` tile means the folder field is empty; `—` for Reviews means the folder is not a git repository.
 - **MiniMax shows an error:** double-check the API key in the Property Inspector.
 - **Ollama Cloud shows an error:** create an API key at [ollama.com/settings/keys](https://ollama.com/settings/keys) and paste it into the Property Inspector. A `Rate Limit` tile means more than 10 balance requests were made in a minute; wait a minute and press the key again. A `503` error means Ollama's balance reporting is temporarily unavailable.
 - **OpenCode shows an error:** use a personal API key created in OpenCode Console, not a model-provider key. A key without Go or Console budgets returns `No subscription data`; Go/Go Plus/Go Teams and Zen workspaces are read from the same key.

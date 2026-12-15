@@ -1,6 +1,6 @@
 Open source: https://github.com/lenadweb/stream-deck-ai-limits
 
-AI Usage Limits is a Stream Deck plugin that tracks AI usage limits, rate limits and quota reset times right on your keys and Stream Deck+ dials. Monitor Claude Code, Codex (ChatGPT), Gemini CLI, Antigravity, MiniMax, Ollama Cloud, OpenCode and OpenRouter usage at a glance, without opening a terminal, dashboard or billing page. Know how much of your AI coding quota is left before you hit the limit.
+AI Usage Limits is a Stream Deck plugin that tracks AI usage limits, rate limits and quota reset times right on your keys and Stream Deck+ dials. Monitor Claude Code, Codex (ChatGPT), CodeRabbit, Gemini CLI, Antigravity, MiniMax, Ollama Cloud, OpenCode and OpenRouter usage at a glance, without opening a terminal, dashboard or billing page. Know how much of your AI coding quota is left before you hit the limit.
 
 Features:
 
@@ -30,6 +30,7 @@ Supported providers:
 
 - **Claude Code:** 5-hour session, weekly or model-specific weekly limit.
 - **Codex (ChatGPT):** session, weekly, usage-limit resets or credits balance.
+- **CodeRabbit:** rolling hourly included-review allowance for the repository configured on the tile — used percent with the time to full capacity, and remaining reviews (`X of Y`). Billing-period review count and spend are optional metrics.
 - **Gemini CLI:** per-model quota or the overall view.
 - **Antigravity:** shared quota pools from the `agy` CLI, or the most-used pool.
 - **MiniMax:** daily or weekly usage, with your API key.
@@ -38,7 +39,7 @@ Supported providers:
 - **OpenRouter:** key spend limit, or spend by day, week, month or all time, with your API key.
 - **CodexBar backend (optional, for advanced users):** start `codexbar serve`, then choose a provider, account, quota windows and theme.
 
-Claude Code, Codex, Gemini CLI and Antigravity reuse the sign-in their own tools store locally, so no API key is needed. Tiles using the same API key share one request, so extra tiles cost nothing.
+Claude Code, Codex, CodeRabbit, Gemini CLI and Antigravity reuse the sign-in their own tools store locally, so no API key is needed. Tiles using the same API key share one request, so extra tiles cost nothing.
 
 Refresh:
 
@@ -49,6 +50,7 @@ Notes:
 
 - A provider may show an error until its local sign-in or API key is available.
 - Antigravity reads usage from the `agy` CLI on `PATH` or in `~/.local/bin`; the settings panel has setup hints.
+- CodeRabbit reads usage from the `coderabbit` CLI; set Repository path to a folder inside a git repository in the tile settings. Included reviews are repository-scoped, and the tile defaults to the hourly gauge plus remaining count (`X of Y`).
 - The CodexBar backend is optional, for advanced users, macOS-oriented and local-only (`127.0.0.1`). Every other provider works without it.
 - Some Codex plans expose only a weekly window; a session tile shows `no data` until OpenAI brings it back.
 - Ollama Cloud allows 10 balance requests per minute; avoid pressing the key rapidly.

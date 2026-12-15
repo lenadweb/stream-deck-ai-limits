@@ -102,6 +102,19 @@ export interface OllamaSettings extends QuotaDisplaySettings {
     [key: string]: any;
 }
 
+export type CodeRabbitMetric = "auto" | "hourly" | "remaining" | "period" | "spend" | "overall";
+
+export interface CodeRabbitSettings extends QuotaDisplaySettings {
+    /** Folder inside a git repository; the hourly included-review allowance is reported for it. */
+    repositoryPath?: string;
+    layout?: TileLayout;
+    size?: TileSize;
+    metric?: CodeRabbitMetric;
+    topMetric?: CodeRabbitMetric;
+    bottomMetric?: CodeRabbitMetric;
+    [key: string]: any;
+}
+
 export type OpenCodeMetric = "auto" | "rolling" | "weekly" | "monthly" | "budget" | "balance" | "overall";
 
 export interface OpenCodeSettings extends QuotaDisplaySettings {
@@ -130,7 +143,7 @@ export interface OpenRouterSettings extends QuotaDisplaySettings {
 export type CodexBarMetric = string;
 
 /** The existing provider palettes available to a generic CodexBar tile. */
-export type CodexBarTheme = "codexbar" | "codex" | "claude" | "gemini-cli" | "antigravity" | "minimax" | "ollama" | "opencode" | "openrouter";
+export type CodexBarTheme = "codexbar" | "codex" | "claude" | "gemini-cli" | "antigravity" | "minimax" | "ollama" | "opencode" | "openrouter" | "coderabbit";
 
 export interface CodexBarSettings extends QuotaDisplaySettings {
     /** Provider identifier as reported by CodexBar; it is selected from the discovered list. */

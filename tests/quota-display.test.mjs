@@ -14,6 +14,7 @@ const modules = {
     ProgressBarRenderer: "ui/progress-bar-renderer",
     ProgressBars: "actions/progress-bars",
     CodexProgressBars: "actions/codex-progress-bars",
+    CodeRabbitProgressBars: "actions/coderabbit-progress-bars",
     GeminiCliProgressBars: "actions/gemini-cli-progress-bars",
     AntigravityProgressBars: "actions/antigravity-progress-bars",
     MiniMaxProgressBars: "actions/minimax-progress-bars",
@@ -143,8 +144,13 @@ const codexbarUsage = { payload: { provider: "claude", usage: {
     primary: { usedPercent: 62 }, secondary: { usedPercent: 25 }, tertiary: { usedPercent: 75 },
     extraRateWindows: [{ id: "model", title: "Model", window: { usedPercent: 62 }, usageKnown: true }]
 } } };
+const coderabbitUsage = {
+    overallUsagePercent: 62, overallResetTime: null,
+    perModel: { included_reviews: { ...window, remainingAmount: 4, limitAmount: 10 } }
+};
 const providers = [
-    ["ProgressBars", usage], ["CodexProgressBars", usage], ["GeminiCliProgressBars", usage],
+    ["ProgressBars", usage], ["CodexProgressBars", usage], ["CodeRabbitProgressBars", coderabbitUsage],
+    ["GeminiCliProgressBars", usage],
     ["AntigravityProgressBars", usage], ["MiniMaxProgressBars", usage], ["OllamaProgressBars", usage],
     ["OpenCodeProgressBars", usage],
     ["OpenRouterProgressBars", usage], ["CodexBarProgressBars", codexbarUsage]
@@ -287,7 +293,7 @@ function inspector(html, settings) {
     socket.onopen();
     return { elements, sent };
 }
-for (const provider of ["claude", "codex", "codexbar", "gemini", "antigravity", "minimax", "ollama", "opencode", "openrouter"]) {
+for (const provider of ["claude", "codex", "coderabbit", "codexbar", "gemini", "antigravity", "minimax", "ollama", "opencode", "openrouter"]) {
     test(`${provider}: inspector defaults, persists and reloads per-tile quota choice`, async () => {
         const html = await readFile(new URL(`../com.len.limits.sdPlugin/ui/${provider}-settings.html`, import.meta.url), "utf8");
         for (const quotaDisplay of [undefined, "used", "remaining", "invalid"]) {
@@ -307,6 +313,16 @@ for (const provider of ["claude", "codex", "codexbar", "gemini", "antigravity", 
         }
     });
 }
+
+test("coderabbit: repository path persists and reloads", async () => {
+    const html = await readFile(new URL("../com.len.limits.sdPlugin/ui/coderabbit-settings.html", import.meta.url), "utf8");
+    const pi = inspector(html, { repositoryPath: "" });
+    pi.elements.get("repositoryPath").value = "/path/to/project";
+    pi.elements.get("repositoryPath").dispatch("input");
+    const saved = pi.sent.findLast(message => message.event === "setSettings").payload;
+    assert.equal(saved.repositoryPath, "/path/to/project");
+    assert.equal(inspector(html, saved).elements.get("repositoryPath").value, "/path/to/project");
+});
 
 test("all size presets preserve full Remaining values and reset captions", () => {
     for (const size of ["compact", "default", "large", "xlarge"]) {
