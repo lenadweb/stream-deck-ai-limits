@@ -60,7 +60,7 @@ export class MiniMaxProgressBars extends BaseMonitoringAction<MiniMaxSettings> {
         return {
             kind: "gauge",
             label: definition.label,
-            percent: bucket.usagePercent ?? 0,
+            percent: bucket.usagePercent,
             caption: bucket.resetTime ? formatTimeUntil(bucket.resetTime) : undefined
         };
     }

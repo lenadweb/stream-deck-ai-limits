@@ -286,12 +286,12 @@ export abstract class BaseMonitoringAction<
     /** Package the slots a tile wants to show into the shape {@link draw} expects. */
     protected tileDisplay(slots: (Slot | null)[], layout: TileLayout) {
         const visible = slots.filter((slot): slot is Slot => slot !== null);
-        return layout === "ring" ? { ring: visible[0] } : { slots: visible };
+        return layout === "ring" && visible.length > 0 ? { ring: visible[0] } : { slots: visible };
     }
 
     protected renderOptions(ev: any): RenderOptions {
         const settings = ev?.payload?.settings ?? {};
-        return { showName: settings.showProviderName !== false, size: settings.size,
+        return { showName: settings.showProviderName !== false, size: settings.size, quotaDisplay: settings.quotaDisplay,
             backgroundMode: settings.backgroundMode, backgroundColor: settings.backgroundColor };
     }
 

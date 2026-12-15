@@ -79,6 +79,12 @@
     </section>
 
     <section class="tab-panel" data-tab="style" data-label="Style">
+        <sdpi-item label="Quota display">
+            <select id="quotaDisplay" class="sdpi-item-value">
+                <option value="used">Used quota</option>
+                <option value="remaining">Remaining quota</option>
+            </select>
+        </sdpi-item>
         <sdpi-item label="Size">
             <select id="size" class="sdpi-item-value">
                 <option value="compact">Compact</option>
@@ -116,6 +122,7 @@
                 }
             }
 
+            applySettings();
             _websocket = new WebSocket("ws://127.0.0.1:" + port);
 
             _websocket.onopen = function () {
@@ -179,6 +186,7 @@
 
         function applySettings() {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.apply(_settings);
+            document.getElementById("quotaDisplay").value = _settings.quotaDisplay === "remaining" ? "remaining" : "used";
             document.getElementById("backgroundMode").value = _settings.backgroundMode || "theme";
             document.getElementById("backgroundColor").value = _settings.backgroundColor || "#000000";
             MODEL_SELECTS.forEach(function (id) {
@@ -200,6 +208,7 @@
 
         function saveSettings() {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.collect(_settings);
+            _settings.quotaDisplay = document.getElementById("quotaDisplay").value === "remaining" ? "remaining" : "used";
             _settings.backgroundMode = document.getElementById("backgroundMode").value;
             _settings.backgroundColor = document.getElementById("backgroundColor").value;
             MODEL_SELECTS.forEach(function (id) {
@@ -233,7 +242,7 @@
 
         document.addEventListener("DOMContentLoaded", function () {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.mount(saveSettings);
-            ["backgroundMode", "backgroundColor"].forEach(id => document.getElementById(id).addEventListener("change", saveSettings));
+            ["quotaDisplay", "backgroundMode", "backgroundColor"].forEach(id => document.getElementById(id).addEventListener("change", saveSettings));
             ["layout", "size", "model", "topModel", "bottomModel", "showProviderName"].forEach(function (id) {
                 document.getElementById(id).addEventListener("change", saveSettings);
             });

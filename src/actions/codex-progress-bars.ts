@@ -65,7 +65,7 @@ export class CodexProgressBars extends BaseMonitoringAction<CodexSettings> {
         return {
             kind: "gauge",
             label: this.windowLabel(bucket, label),
-            percent: bucket.usagePercent ?? 0,
+            percent: bucket.usagePercent,
             caption: bucket.resetTime ? formatTimeUntil(bucket.resetTime) : undefined
         };
     }
