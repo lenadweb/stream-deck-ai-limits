@@ -90,6 +90,18 @@ export interface MiniMaxSettings extends QuotaDisplaySettings {
     [key: string]: any;
 }
 
+export type OllamaMetric = "auto" | "session" | "weekly" | "included" | "balance" | "overall";
+
+export interface OllamaSettings extends QuotaDisplaySettings {
+    apiKey?: string;
+    layout?: TileLayout;
+    size?: TileSize;
+    metric?: OllamaMetric;
+    topMetric?: OllamaMetric;
+    bottomMetric?: OllamaMetric;
+    [key: string]: any;
+}
+
 export type OpenCodeMetric = "auto" | "rolling" | "weekly" | "monthly" | "budget" | "balance" | "overall";
 
 export interface OpenCodeSettings extends QuotaDisplaySettings {
@@ -118,7 +130,7 @@ export interface OpenRouterSettings extends QuotaDisplaySettings {
 export type CodexBarMetric = string;
 
 /** The existing provider palettes available to a generic CodexBar tile. */
-export type CodexBarTheme = "codexbar" | "codex" | "claude" | "gemini-cli" | "antigravity" | "minimax" | "opencode" | "openrouter";
+export type CodexBarTheme = "codexbar" | "codex" | "claude" | "gemini-cli" | "antigravity" | "minimax" | "ollama" | "opencode" | "openrouter";
 
 export interface CodexBarSettings extends QuotaDisplaySettings {
     /** Provider identifier as reported by CodexBar; it is selected from the discovered list. */

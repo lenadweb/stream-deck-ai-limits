@@ -17,6 +17,7 @@ const modules = {
     GeminiCliProgressBars: "actions/gemini-cli-progress-bars",
     AntigravityProgressBars: "actions/antigravity-progress-bars",
     MiniMaxProgressBars: "actions/minimax-progress-bars",
+    OllamaProgressBars: "actions/ollama-progress-bars",
     OpenCodeProgressBars: "actions/opencode-progress-bars",
     OpenRouterProgressBars: "actions/openrouter-progress-bars",
     CodexBarProgressBars: "actions/codexbar-progress-bars"
@@ -144,7 +145,8 @@ const codexbarUsage = { payload: { provider: "claude", usage: {
 } } };
 const providers = [
     ["ProgressBars", usage], ["CodexProgressBars", usage], ["GeminiCliProgressBars", usage],
-    ["AntigravityProgressBars", usage], ["MiniMaxProgressBars", usage], ["OpenCodeProgressBars", usage],
+    ["AntigravityProgressBars", usage], ["MiniMaxProgressBars", usage], ["OllamaProgressBars", usage],
+    ["OpenCodeProgressBars", usage],
     ["OpenRouterProgressBars", usage], ["CodexBarProgressBars", codexbarUsage]
 ];
 function tile(id, settings = {}, controller = "Keypad") {
@@ -285,7 +287,7 @@ function inspector(html, settings) {
     socket.onopen();
     return { elements, sent };
 }
-for (const provider of ["claude", "codex", "codexbar", "gemini", "antigravity", "minimax", "opencode", "openrouter"]) {
+for (const provider of ["claude", "codex", "codexbar", "gemini", "antigravity", "minimax", "ollama", "opencode", "openrouter"]) {
     test(`${provider}: inspector defaults, persists and reloads per-tile quota choice`, async () => {
         const html = await readFile(new URL(`../com.len.limits.sdPlugin/ui/${provider}-settings.html`, import.meta.url), "utf8");
         for (const quotaDisplay of [undefined, "used", "remaining", "invalid"]) {

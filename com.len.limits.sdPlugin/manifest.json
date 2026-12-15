@@ -146,6 +146,34 @@
       ]
     },
     {
+      "Name": "Ollama Cloud (Native)",
+      "UUID": "com.len.limits.ollama",
+      "Icon": "imgs/actions/counter/icon",
+      "Tooltip": "Displays Ollama Cloud session and weekly limits or monthly included credits.",
+      "PropertyInspectorPath": "ui/ollama-settings.html",
+      "SupportURL": "https://github.com/lenadweb/stream-deck-ai-limits",
+      "Controllers": [
+        "Keypad",
+        "Encoder"
+      ],
+      "Encoder": {
+        "layout": "layouts/full-view.json",
+        "StackColor": "#7C7C7C",
+        "TriggerDescription": {
+          "Rotate": "Refresh",
+          "Touch": "Refresh",
+          "Push": "Refresh (hold to open, if set)",
+          "LongTouch": "Open (if set)"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/actions/counter/key",
+          "TitleAlignment": "middle"
+        }
+      ]
+    },
+    {
       "Name": "OpenCode (Native)",
       "UUID": "com.len.limits.opencode",
       "Icon": "imgs/actions/counter/icon",
