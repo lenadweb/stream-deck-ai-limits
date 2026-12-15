@@ -1,4 +1,11 @@
-export type ProgressBarSettings = Record<string, any>;
+/** Percentage displayed by quota gauges; omitted settings retain Used. */
+export type QuotaDisplay = "used" | "remaining";
+
+export interface QuotaDisplaySettings {
+    quotaDisplay?: QuotaDisplay;
+}
+
+export type ProgressBarSettings = Record<string, any> & QuotaDisplaySettings;
 
 /** How a single tile lays out its data: one ring gauge, or the two-slot bar view. */
 export type TileLayout = "ring" | "bars";
@@ -48,7 +55,7 @@ export interface CodexSettings extends ProgressBarSettings {
     secondaryMetric?: CodexSecondaryMetric;
 }
 
-export interface GeminiSettings {
+export interface GeminiSettings extends QuotaDisplaySettings {
     layout?: TileLayout;
     size?: TileSize;
     /** Model shown by the ring layout; empty string means the overall quota. */
@@ -59,7 +66,7 @@ export interface GeminiSettings {
     [key: string]: any;
 }
 
-export interface AntigravitySettings {
+export interface AntigravitySettings extends QuotaDisplaySettings {
     layout?: TileLayout;
     size?: TileSize;
     /** Quota bucket ids from agy; the model keys are retained for saved profiles. */
@@ -73,7 +80,7 @@ export interface AntigravitySettings {
 
 export type MiniMaxMetric = "daily" | "weekly";
 
-export interface MiniMaxSettings {
+export interface MiniMaxSettings extends QuotaDisplaySettings {
     apiKey?: string;
     layout?: TileLayout;
     size?: TileSize;
@@ -85,7 +92,7 @@ export interface MiniMaxSettings {
 
 export type OpenCodeMetric = "auto" | "rolling" | "weekly" | "monthly" | "budget" | "balance" | "overall";
 
-export interface OpenCodeSettings {
+export interface OpenCodeSettings extends QuotaDisplaySettings {
     apiKey?: string;
     layout?: TileLayout;
     size?: TileSize;
@@ -97,7 +104,7 @@ export interface OpenCodeSettings {
 
 export type OpenRouterMetric = "limit" | "daily" | "weekly" | "monthly" | "total";
 
-export interface OpenRouterSettings {
+export interface OpenRouterSettings extends QuotaDisplaySettings {
     apiKey?: string;
     layout?: TileLayout;
     size?: TileSize;
@@ -113,7 +120,7 @@ export type CodexBarMetric = string;
 /** The existing provider palettes available to a generic CodexBar tile. */
 export type CodexBarTheme = "codexbar" | "codex" | "claude" | "gemini-cli" | "antigravity" | "minimax" | "opencode" | "openrouter";
 
-export interface CodexBarSettings {
+export interface CodexBarSettings extends QuotaDisplaySettings {
     /** Provider identifier as reported by CodexBar; it is selected from the discovered list. */
     providerId?: string;
     /** CodexBar's optional account label for providers with multiple accounts. */

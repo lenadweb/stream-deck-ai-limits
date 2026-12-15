@@ -267,7 +267,9 @@ export class CodexBarProgressBars extends BaseMonitoringAction<CodexBarSettings,
         return {
             kind: "gauge",
             label: resolved.label,
-            percent: resolved.window.usedPercent ?? 0,
+            percent: resolved.window.usedPercent,
+            // Azure reports connection status as a zero-valued RateWindow, not quota.
+            quota: result.payload?.provider !== "azureopenai",
             caption: resolved.window.resetsAt
                 ? formatTimeUntil(resolved.window.resetsAt)
                 : resolved.window.resetDescription ?? undefined

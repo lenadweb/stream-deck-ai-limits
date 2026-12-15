@@ -86,6 +86,12 @@
     </section>
 
     <section class="tab-panel" data-tab="style" data-label="Style">
+        <sdpi-item label="Quota display">
+            <select id="quotaDisplay" class="sdpi-item-value">
+                <option value="used">Used quota</option>
+                <option value="remaining">Remaining quota</option>
+            </select>
+        </sdpi-item>
         <sdpi-item label="Size">
             <select id="size" class="sdpi-item-value">
                 <option value="compact">Compact</option>
@@ -136,6 +142,7 @@
 
         function applySettings() {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.apply(_settings);
+            document.getElementById("quotaDisplay").value = _settings.quotaDisplay === "remaining" ? "remaining" : "used";
             document.getElementById("backgroundMode").value = _settings.backgroundMode || "theme";
             document.getElementById("backgroundColor").value = _settings.backgroundColor || "#000000";
             const apiKey = document.getElementById("apiKey");
@@ -159,6 +166,7 @@
 
         function saveSettings() {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.collect(_settings);
+            _settings.quotaDisplay = document.getElementById("quotaDisplay").value === "remaining" ? "remaining" : "used";
             _settings.backgroundMode = document.getElementById("backgroundMode").value;
             _settings.backgroundColor = document.getElementById("backgroundColor").value;
             const apiKey = document.getElementById("apiKey");
@@ -193,7 +201,7 @@
 
         document.addEventListener("DOMContentLoaded", function () {
             if (typeof LaunchSettings !== "undefined") LaunchSettings.mount(saveSettings);
-            ["backgroundMode", "backgroundColor"].forEach(id => document.getElementById(id).addEventListener("change", saveSettings));
+            ["quotaDisplay", "backgroundMode", "backgroundColor"].forEach(id => document.getElementById(id).addEventListener("change", saveSettings));
             const apiKey = document.getElementById("apiKey");
             apiKey.addEventListener("input", saveSettings);
             ["showProviderName", "layout", "size", "metric", "topMetric", "bottomMetric"].forEach(function (id) {

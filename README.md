@@ -103,6 +103,12 @@ Place the same action more than once to build a row of tiles, e.g. Claude Sessio
 
 > **Codex note:** OpenAI currently exposes only a weekly window on Plus, Pro and Business plans ([issue #6](https://github.com/lenadweb/stream-deck-ai-limits/issues/6)). The plugin classifies windows by the duration the API reports, so the weekly usage lands on the **Weekly limit** metric even when the API delivers it in the primary slot. A tile set to **Session limit** shows `no data` until OpenAI brings the 5-hour window back.
 
+### Used or remaining quota
+
+In **Style → Quota display**, choose **Used quota** (default) or **Remaining quota** for each tile. Remaining gauges show, for example, **38% left** when 62% is used. Both rings and bars on keys and dials follow this setting; warning colors still reflect consumed quota, including a red value when nothing remains. Changing this setting redraws cached data without an extra provider request.
+
+This applies to native quota windows, capped OpenCode/OpenRouter budget percentages, and CodexBar quota windows. Credits, reset counts, balances, absolute spending, CodexBar details and Azure connection status stay unchanged. Overall/Auto still selects the most consumed allowance. Unknown percentages show **—** in Remaining mode. Existing profiles keep Used quota without migration.
+
 ### Hold to open
 
 A press always refreshes the tile. Optionally, every tile can also open something when held (about half a second): set **Hold to open** in its settings to

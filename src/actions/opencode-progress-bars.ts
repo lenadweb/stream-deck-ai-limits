@@ -137,7 +137,7 @@ export class OpenCodeProgressBars extends BaseMonitoringAction<OpenCodeSettings>
             kind: "gauge",
             label,
             shortLabel,
-            percent: bucket.usagePercent ?? 0,
+            percent: bucket.usagePercent,
             caption: bucket.resetTime ? formatTimeUntil(bucket.resetTime) : undefined
         };
     }

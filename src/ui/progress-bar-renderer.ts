@@ -1,4 +1,4 @@
-import { TileSize } from "../interfaces/settings";
+import { QuotaDisplay, TileSize } from "../interfaces/settings";
 import { ServiceTheme, ThemeColors } from "../interfaces/theme";
 
 export interface Slot {
@@ -6,7 +6,10 @@ export interface Slot {
     label: string;
     /** Used instead of {@link label} inside a ring, where horizontal space is tight. */
     shortLabel?: string;
-    percent?: number;
+    /** Consumed quota, never the displayed remaining percentage. */
+    percent?: number | null;
+    /** Opt out for non-quota gauges, such as a backend status indicator. */
+    quota?: boolean;
     valueText?: string;
     caption?: string;
     /** Renders the value in the muted label colour, for placeholders like "no data". */
@@ -14,6 +17,7 @@ export interface Slot {
 }
 
 export interface RenderOptions {
+    quotaDisplay?: QuotaDisplay;
     showName?: boolean;
     backgroundMode?: "theme" | "color" | "transparent";
     backgroundColor?: string;
@@ -223,7 +227,7 @@ export class ProgressBarRenderer {
         const modules = displayedSlots.map((slot, i) =>
             slot.kind === "stat"
                 ? this.statModule(slot, colors, theme, geo, geo.moduleTop[i], isDial)
-                : this.gaugeModule(slot, colors, theme, geo, geo.moduleTop[i], isDial)
+                : this.gaugeModule(slot, colors, theme, geo, geo.moduleTop[i], isDial, opts)
         ).join("");
 
         return this.svg(width, height, chrome + modules);
@@ -243,9 +247,10 @@ export class ProgressBarRenderer {
         const ring = this.ringGeometry(width, height, isDial, showName, p);
 
         const isGauge = slot.kind !== "stat";
-        const pct = this.clampPct(slot.percent ?? 0);
-        const color = isGauge ? this.barColor(pct, theme) : colors.primary;
-        const value = slot.valueText ?? (isGauge ? `${pct}%` : "—");
+        const gauge = this.quotaGauge(slot, opts);
+        const pct = gauge.percent;
+        const color = isGauge ? this.barColor(gauge.usedPercent, theme) : colors.primary;
+        const value = isGauge ? gauge.valueText : slot.valueText ?? "—";
 
         const cx = this.round(ring.cx);
         const cy = this.round(ring.cy);
@@ -448,11 +453,12 @@ export class ProgressBarRenderer {
         return this.txt((geo.left + geo.right) / 2, geo.headerY, fitted, geo.headerSize, 700, colors.label, "middle", ProgressBarRenderer.SANS, geo.headerTracking);
     }
 
-    private gaugeModule(slot: Slot, colors: ThemeColors, theme: ServiceTheme, geo: any, top: number, isDial: boolean): string {
-        const pct = this.clampPct(slot.percent ?? 0);
-        const color = this.barColor(pct, theme);
+    private gaugeModule(slot: Slot, colors: ThemeColors, theme: ServiceTheme, geo: any, top: number, isDial: boolean, opts: RenderOptions): string {
+        const gauge = this.quotaGauge(slot, opts);
+        const pct = gauge.percent;
+        const color = this.barColor(gauge.usedPercent, theme);
         const time = slot.caption ? this.escape(slot.caption) : "";
-        const raw = slot.valueText ?? `${pct}%`;
+        const raw = gauge.valueText;
 
         const weight = 500;
         const headSize = geo.percentSize;
@@ -476,7 +482,7 @@ export class ProgressBarRenderer {
         const startX = cx - (percentW + headGap + labelW) / 2;
 
         let out = "";
-        out += this.txt(startX, headRow, this.escape(percentText), headSize, weight, colors.text, "start", ProgressBarRenderer.SANS);
+        out += this.txt(startX, headRow, this.escape(percentText), headSize, weight, opts.quotaDisplay === "remaining" && slot.quota !== false ? color : colors.text, "start", ProgressBarRenderer.SANS);
         out += this.txt(startX + percentW + headGap, headRow, label, headSize, weight, colors.label, "start", ProgressBarRenderer.SANS);
         out += `<rect x="${geo.left}" y="${barTop}" width="${this.round(geo.innerW)}" height="${geo.barH}" rx="${r}" fill="${colors.barBg}" />`;
         if (fw > 0) {
@@ -597,6 +603,20 @@ export class ProgressBarRenderer {
         if (value > 88) return STATE_DANGER;
         if (value > 70) return STATE_WARN;
         return colors.barFill || colors.primary;
+    }
+
+    /** Invert only presentation; severity always follows consumed quota. */
+    private quotaGauge(slot: Slot, opts: RenderOptions) {
+        const usedPercent = this.clampPct(slot.percent ?? 0);
+        if (opts.quotaDisplay !== "remaining" || slot.quota === false) {
+            return { percent: usedPercent, usedPercent, valueText: slot.valueText ?? `${usedPercent}%` };
+        }
+        // Missing or malformed data is not evidence that the full allowance is free.
+        if (typeof slot.percent !== "number" || !Number.isFinite(slot.percent)) {
+            return { percent: 0, usedPercent, valueText: "—" };
+        }
+        const percent = 100 - usedPercent;
+        return { percent, usedPercent, valueText: `${percent}% left` };
     }
 
     private clampPct(v: number): number {

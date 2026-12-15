@@ -56,10 +56,10 @@ export class GeminiCliProgressBars extends BaseMonitoringAction<GeminiSettings> 
         }
     }
 
-    private getModelData(modelKey: string, result: StandardUsageResult): { usage: number; resetTime: string | null; label: string } {
+    private getModelData(modelKey: string, result: StandardUsageResult): { usage: number | null; resetTime: string | null; label: string } {
         if (!modelKey || modelKey === "__overall__") {
             return {
-                usage: result.overallUsagePercent ?? 0,
+                usage: result.overallUsagePercent,
                 resetTime: result.overallResetTime,
                 label: "Overall"
             };
@@ -69,14 +69,14 @@ export class GeminiCliProgressBars extends BaseMonitoringAction<GeminiSettings> 
         if (model) {
             const shortName = modelKey.replace(/^models\//, "").replace(/^gemini-/, "");
             return {
-                usage: model.usagePercent ?? 0,
+                usage: model.usagePercent,
                 resetTime: model.resetTime ?? null,
                 label: shortName
             };
         }
 
         return {
-            usage: result.overallUsagePercent ?? 0,
+            usage: result.overallUsagePercent,
             resetTime: result.overallResetTime,
             label: "Overall"
         };
