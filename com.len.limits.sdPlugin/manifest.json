@@ -181,6 +181,7 @@
       "Icon": "imgs/actions/counter/icon",
       "Tooltip": "Displays Ollama Cloud session and weekly limits or monthly included credits.",
       "PropertyInspectorPath": "ui/ollama-settings.html",
+      "UserTitleEnabled": false,
       "SupportURL": "https://github.com/lenadweb/stream-deck-ai-limits",
       "Controllers": [
         "Keypad",
@@ -199,6 +200,7 @@
       "States": [
         {
           "Image": "imgs/actions/counter/key",
+          "ShowTitle": false,
           "TitleAlignment": "middle"
         }
       ]
