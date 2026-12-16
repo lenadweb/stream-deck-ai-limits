@@ -25,8 +25,8 @@
   <rect x="30" y="112" width="300" height="150" rx="12" fill="#eef2ff" stroke="#6366f1" stroke-width="1.5"/>
   <text x="52" y="140" class="mono" fill="#6366f1">src/actions/*</text>
   <text x="52" y="166" class="h">Provider actions</text>
-  <text x="52" y="190" class="desc">Claude, Codex, Antigravity, Gemini,</text>
-  <text x="52" y="212" class="desc">MiniMax, Ollama, OpenCode and</text>
+  <text x="52" y="190" class="desc">Claude, Codex, CodeRabbit, Antigravity,</text>
+  <text x="52" y="212" class="desc">Gemini, MiniMax, Ollama, OpenCode,</text>
   <text x="52" y="234" class="desc">OpenRouter map usage to slots.</text>
 
   <rect x="370" y="112" width="300" height="150" rx="12" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>

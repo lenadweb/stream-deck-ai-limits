@@ -107,6 +107,15 @@ export class ProgressBarRenderer {
             barBg: '#23242A',
             barFill: '#2BD89A'
         },
+        coderabbit: {
+            primary: '#F97316',
+            secondary: '#FB923C',
+            background: '#150E0A',
+            text: '#FFF7ED',
+            label: '#A68A7A',
+            barBg: '#2B1A12',
+            barFill: '#EA7B3C'
+        },
         antigravity: {
             primary: '#9D7BFF',
             secondary: '#A78BFA',
@@ -174,6 +183,7 @@ export class ProgressBarRenderer {
 
     private static readonly serviceLabels: Partial<Record<ServiceTheme, string>> = {
         'gemini-cli': 'Gemini',
+        coderabbit: 'CodeRabbit',
         ollama: 'Ollama',
         opencode: 'OpenCode',
         openrouter: 'OpenRouter',

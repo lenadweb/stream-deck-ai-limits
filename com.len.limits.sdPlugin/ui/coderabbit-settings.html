@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html>
+
+<head lang="en">
+    <title>CodeRabbit Settings</title>
+    <meta charset="utf-8" />
+    <script src="https://sdpi-components.dev/releases/v4/sdpi-components.js"></script>
+    <script src="launch-settings.js"></script>
+    <script src="inspector-tabs.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        select.sdpi-item-value {
+            width: 100%;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: #2d2d2d;
+            color: #ddd;
+            border: 1px solid #444;
+            font-size: 12px;
+        }
+        .hidden {
+            display: none;
+        }
+        .hint {
+            padding: 4px 16px;
+            font-size: 11px;
+            color: #999;
+        }
+        .link {
+            color: #F97316;
+            cursor: pointer;
+            text-decoration: underline;
+        }
+        .link:hover {
+            color: #FB923C;
+        }
+        .checkbox {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            color: #ddd;
+            cursor: pointer;
+        }
+        .checkbox input {
+            width: 14px;
+            height: 14px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+    <section class="tab-panel" data-tab="data" data-label="Data">
+        <sdpi-item label="Repository path">
+            <sdpi-textfield id="repositoryPath" type="text" placeholder="/path/to/git/repository"></sdpi-textfield>
+        </sdpi-item>
+        <sdpi-item label="Layout">
+            <select id="layout" class="sdpi-item-value">
+                <option value="ring">Ring (one metric)</option>
+                <option value="bars">Bars (two metrics)</option>
+            </select>
+        </sdpi-item>
+        <sdpi-item id="ringRow" label="Metric">
+            <select id="metric" class="sdpi-item-value">
+                <option value="auto">Auto (recommended)</option>
+                <option value="hourly">Hourly reviews</option>
+                <option value="remaining">Remaining (X of Y)</option>
+                <option value="period">Period reviews</option>
+                <option value="spend">Spend</option>
+                <option value="overall">Overall</option>
+            </select>
+        </sdpi-item>
+        <sdpi-item id="topRow" label="Top Bar">
+            <select id="topMetric" class="sdpi-item-value">
+                <option value="auto">Auto (recommended)</option>
+                <option value="hourly">Hourly reviews</option>
+                <option value="remaining">Remaining (X of Y)</option>
+                <option value="period">Period reviews</option>
+                <option value="spend">Spend</option>
+                <option value="overall">Overall</option>
+            </select>
+        </sdpi-item>
+        <sdpi-item id="bottomRow" label="Bottom Bar">
+            <select id="bottomMetric" class="sdpi-item-value">
+                <option value="auto">Auto (recommended)</option>
+                <option value="hourly">Hourly reviews</option>
+                <option value="remaining">Remaining (X of Y)</option>
+                <option value="period">Period reviews</option>
+                <option value="spend">Spend</option>
+                <option value="overall">Overall</option>
+            </select>
+        </sdpi-item>
+        <div class="hint">Requires the CodeRabbit CLI with `coderabbit auth login` on this Mac. Set Repository path to a folder inside a git repository: the tile shows the rolling hourly remaining reviews (e.g. 6 of 10) and the time to full capacity for that repository. Period reviews and spend are optional account-wide stats.</div>
+    </section>
+
+    <section class="tab-panel" data-tab="style" data-label="Style">
+        <sdpi-item label="Quota display">
+            <select id="quotaDisplay" class="sdpi-item-value">
+                <option value="used">Used quota</option>
+                <option value="remaining">Remaining quota</option>
+            </select>
+        </sdpi-item>
+        <sdpi-item label="Size">
+            <select id="size" class="sdpi-item-value">
+                <option value="compact">Compact</option>
+                <option value="default">Default</option>
+                <option value="large">Large</option>
+                <option value="xlarge">Extra Large</option>
+            </select>
+        </sdpi-item>
+        <sdpi-item label="Background"><select id="backgroundMode" class="sdpi-item-value"><option value="theme">Provider theme</option><option value="color">Custom color</option><option value="transparent">Transparent</option></select></sdpi-item>
+        <sdpi-item id="backgroundColorRow" label="Background color"><input id="backgroundColor" type="color" value="#000000" /></sdpi-item>
+        <sdpi-item label="Display">
+            <label class="checkbox"><input id="showProviderName" type="checkbox" /> Show provider name</label>
+        </sdpi-item>
+    </section>
+
+    <section class="tab-panel" data-tab="hold" data-label="Hold">
+        <div id="launchSettings"></div>
+    </section>
+
+    <script>
+        let _websocket = null;
+        let _uuid = null;
+        let _settings = {};
+
+        function connectElgatoStreamDeckSocket(port, uuid, registerEvent, info, actionInfo) {
+            _uuid = uuid;
+
+            if (actionInfo) {
+                const parsed = JSON.parse(actionInfo);
+                _settings = parsed?.payload?.settings || {};
+            }
+
+            _websocket = new WebSocket("ws://127.0.0.1:" + port);
+
+            _websocket.onopen = function () {
+                _websocket.send(JSON.stringify({ event: registerEvent, uuid: uuid }));
+                applySettings();
+            };
+
+            _websocket.onmessage = function (evt) {
+                const data = JSON.parse(evt.data);
+                if (data.event === "didReceiveSettings") {
+                    _settings = data.payload?.settings || {};
+                    applySettings();
+                }
+            };
+        }
+
+        function applySettings() {
+            if (typeof LaunchSettings !== "undefined") LaunchSettings.apply(_settings);
+            document.getElementById("quotaDisplay").value = _settings.quotaDisplay === "remaining" ? "remaining" : "used";
+            document.getElementById("backgroundMode").value = _settings.backgroundMode || "theme";
+            document.getElementById("backgroundColor").value = _settings.backgroundColor || "#000000";
+            document.getElementById("repositoryPath").value = _settings.repositoryPath || "";
+            document.getElementById("layout").value = _settings.layout || "bars";
+            document.getElementById("size").value = _settings.size || "default";
+            document.getElementById("metric").value = _settings.metric || "auto";
+            document.getElementById("topMetric").value = _settings.topMetric || "auto";
+            document.getElementById("bottomMetric").value = _settings.bottomMetric || "auto";
+            document.getElementById("showProviderName").checked = _settings.showProviderName !== false;
+            applyLayoutVisibility();
+        }
+
+        function applyLayoutVisibility() {
+            const isRing = document.getElementById("layout").value === "ring";
+            document.getElementById("ringRow").classList.toggle("hidden", !isRing);
+            document.getElementById("topRow").classList.toggle("hidden", isRing);
+            document.getElementById("bottomRow").classList.toggle("hidden", isRing);
+            document.getElementById("backgroundColorRow").classList.toggle("hidden", document.getElementById("backgroundMode").value !== "color");
+        }
+
+        function saveSettings() {
+            if (typeof LaunchSettings !== "undefined") LaunchSettings.collect(_settings);
+            _settings.quotaDisplay = document.getElementById("quotaDisplay").value === "remaining" ? "remaining" : "used";
+            _settings.backgroundMode = document.getElementById("backgroundMode").value;
+            _settings.backgroundColor = document.getElementById("backgroundColor").value;
+            _settings.repositoryPath = document.getElementById("repositoryPath").value || "";
+            _settings.layout = document.getElementById("layout").value || "bars";
+            _settings.size = document.getElementById("size").value || "default";
+            _settings.metric = document.getElementById("metric").value || "auto";
+            _settings.topMetric = document.getElementById("topMetric").value || "auto";
+            _settings.bottomMetric = document.getElementById("bottomMetric").value || "auto";
+            _settings.showProviderName = document.getElementById("showProviderName").checked;
+            applyLayoutVisibility();
+
+            if (_websocket && _uuid) {
+                _websocket.send(JSON.stringify({
+                    event: "setSettings",
+                    context: _uuid,
+                    payload: _settings,
+                }));
+            }
+        }
+
+        function openGitHub() {
+            if (_websocket) {
+                _websocket.send(JSON.stringify({
+                    event: "openUrl",
+                    payload: {
+                        url: "https://github.com/lenadweb/stream-deck-ai-limits"
+                    }
+                }));
+            }
+        }
+
+        document.addEventListener("DOMContentLoaded", function () {
+            if (typeof LaunchSettings !== "undefined") LaunchSettings.mount(saveSettings);
+            ["quotaDisplay", "backgroundMode", "backgroundColor"].forEach(id => document.getElementById(id).addEventListener("change", saveSettings));
+            document.getElementById("repositoryPath").addEventListener("input", saveSettings);
+            ["layout", "size", "metric", "topMetric", "bottomMetric", "showProviderName"].forEach(function (id) {
+                document.getElementById(id).addEventListener("change", saveSettings);
+            });
+            applySettings();
+        });
+    </script>
+</body>
+
+</html>

@@ -22,6 +22,14 @@ Codex / ChatGPT plan usage for the current session and week.
 |:---:|:---:|
 | <img src="../generated/provider-assets/codex/key@2x.png" alt="Codex key" width="144" /> | <img src="../generated/provider-assets/codex/dial@2x.png" alt="Codex dial" width="240" /> |
 
+## CodeRabbit
+
+Rolling hourly included-review allowance for the repository configured on the tile: used percent with time to full capacity, and the remaining count (X of Y). Period reviews and spend remain optional metrics.
+
+| Key | Dial |
+|:---:|:---:|
+| <img src="../generated/provider-assets/coderabbit/key@2x.png" alt="CodeRabbit key" width="144" /> | <img src="../generated/provider-assets/coderabbit/dial@2x.png" alt="CodeRabbit dial" width="240" /> |
+
 ## Antigravity
 
 Shared Gemini and Claude/GPT quota pools from the Antigravity CLI (`agy`) on a single key.
