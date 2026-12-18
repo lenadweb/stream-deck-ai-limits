@@ -282,9 +282,14 @@ export class ProgressBarRenderer {
         if (isGauge && pct > 0) {
             const circumference = 2 * Math.PI * ring.r;
             const filled = (circumference * pct) / 100;
+            // Remaining empties clockwise from 12 o'clock: its start follows the
+            // Used ring's endpoint, while its end stays at the top.
+            const startAngle = opts.quotaDisplay === "remaining" && slot.quota !== false
+                ? -90 + gauge.usedPercent * 3.6
+                : -90;
             body += `<circle cx="${cx}" cy="${cy}" r="${ring.r}" fill="none" stroke="${color}" stroke-width="${ring.sw}"`
                 + ` stroke-linecap="round" stroke-dasharray="${this.round(filled)} ${this.round(circumference)}"`
-                + ` transform="rotate(-90 ${cx} ${cy})" />`;
+                + ` transform="rotate(${this.round(startAngle)} ${cx} ${cy})" />`;
         }
 
         const labelText = slot.shortLabel ?? slot.label;

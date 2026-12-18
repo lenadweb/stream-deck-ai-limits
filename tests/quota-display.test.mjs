@@ -71,9 +71,10 @@ const api = await import("data:text/javascript;base64," + Buffer.from(output[0].
 const renderer = new api.ProgressBarRenderer();
 const gauge = { kind: "gauge", label: "Week", percent: 62, caption: "2d 3h" };
 const remaining = { quotaDisplay: "remaining" };
-const shapes = svg => [...svg.matchAll(/<(?:rect|circle)\b[^>]+>/g)].map(m =>
-    m[0].replace(/(?:fill|stroke)="[^"]*"/g, "")
-);
+const shapes = (svg, ignoreRotation = false) => [...svg.matchAll(/<(?:rect|circle)\b[^>]+>/g)].map(m => {
+    const shape = m[0].replace(/(?:fill|stroke)="[^"]*"/g, "");
+    return ignoreRotation ? shape.replace(/ transform="[^"]*"/g, "") : shape;
+});
 
 for (const [width, height] of [[144, 144], [200, 100]]) {
     for (const layout of ["ring", "bars"]) {
@@ -86,8 +87,8 @@ for (const [width, height] of [[144, 144], [200, 100]]) {
                 const svg = render(slot, remaining);
                 assert.match(svg, new RegExp(`>${left}% left</text>`));
                 assert.match(svg, />2d 3h<\/text>/);
-                // Fill agrees with the number, including the empty/full endpoints.
-                assert.deepEqual(shapes(svg), shapes(render({ ...slot, percent: left })));
+                // Fill length agrees with the number; Remaining rings rotate the arc.
+                assert.deepEqual(shapes(svg, layout === "ring"), shapes(render({ ...slot, percent: left }), layout === "ring"));
                 const original = render(slot);
                 assert.equal(original, render(slot, { quotaDisplay: "used" }));
                 for (const invalid of ["invalid", null, "", 42]) {
@@ -124,6 +125,37 @@ for (const [width, height] of [[144, 144], [200, 100]]) {
                 { kind: "stat", label: "Missing", valueText: "—", muted: true },
                 { ...gauge, label: "Status", quota: false }
             ]) assert.equal(render(slot), render(slot, remaining));
+        });
+    }
+}
+
+// SVG circles start at 3 o'clock; -90 degrees anchors an arc at 12 o'clock.
+for (const [width, height] of [[144, 144], [200, 100]]) {
+    for (const size of ["compact", "default", "large", "xlarge"]) {
+        test(`Remaining ring empties clockwise at ${width}x${height}, ${size}`, () => {
+            for (const showName of [true, false]) {
+                for (const [used, angle] of [[0, -90], [1, -86.4], [25, 0], [50, 90], [62, 133.2], [75, 180], [92, 241.2], [99, 266.4], [100, 270]]) {
+                    const slot = { ...gauge, percent: used };
+                    const svg = renderer.renderRing(slot, "codex", width, height, { ...remaining, size, showName });
+                    const arc = svg.match(/<circle[^>]*stroke-dasharray="([\d.]+) ([\d.]+)"[^>]*transform="rotate\(([-\d.]+) [^)]*\)"/);
+                    if (used === 100) {
+                        assert.equal(arc, null, "exhausted quota has no colored arc");
+                        assert.match(svg, /fill="#F2564F"[^>]*>0% left<\/text>/);
+                        continue;
+                    }
+                    assert.ok(arc, "available quota has a colored arc");
+                    assert.equal(Number(arc[3]), angle, `${used}% consumed advances the start clockwise`);
+                    const extent = Number(arc[1]) / Number(arc[2]) * 360;
+                    assert.ok(Math.abs(Number(arc[3]) + extent - 270) < 0.02, "remaining arc always ends at 12 o'clock");
+                    if (used > 0) {
+                        const usedSvg = renderer.renderRing(slot, "codex", width, height, { size, showName });
+                        const usedArc = usedSvg.match(/stroke-dasharray="([\d.]+) ([\d.]+)"[^>]*transform="rotate\(([-\d.]+) /);
+                        assert.equal(Number(usedArc[3]), -90, "Used stays anchored at the top");
+                        const usedEnd = Number(usedArc[3]) + Number(usedArc[1]) / Number(usedArc[2]) * 360;
+                        assert.ok(Math.abs(usedEnd - angle) < 0.02, "Used and Remaining share the moving boundary");
+                    }
+                }
+            }
         });
     }
 }
