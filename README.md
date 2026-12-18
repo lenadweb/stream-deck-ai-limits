@@ -121,7 +121,7 @@ Place the same action several times to build a row, e.g. Claude Session, Claude 
 
 The **Style** tab of every action offers:
 
-- **Quota display:** **Used quota** (default) or **Remaining quota**, e.g. **38% left** when 62% is used. Warning colors always follow consumption, so a tile with nothing left is red. Balances, spend and counts are shown as they are.
+- **Quota display:** **Used quota** (default) or **Remaining quota**, e.g. **38% left** when 62% is used. Ring gauges fill clockwise in Used mode and empty clockwise in Remaining mode. Warning colors always follow consumption, so a tile with nothing left is red. Balances, spend and counts are shown as they are.
 - **Size:** Compact, Default, Large or Extra Large.
 - **Background:** the provider theme, a custom color, or transparent. Transparency depends on Stream Deck's compositing and may not show a custom background on every device or app version.
 - **Show provider name:** hide it for a cleaner tile.
